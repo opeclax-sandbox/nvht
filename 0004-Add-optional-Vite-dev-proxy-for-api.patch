@@ -1,0 +1,30 @@
+From a1d194ee913a7745753330efdb1a0752dec5fe18 Mon Sep 17 00:00:00 2001
+From: Zaka <zaka@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 18:23:29 +0000
+Subject: [PATCH 4/5] Add optional Vite dev proxy for /api
+
+Only active when VITE_DEV_API_BASE is set; production builds contain no API hostname.
+---
+ vite.config.ts | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/vite.config.ts b/vite.config.ts
+index bf4a77f..932dd28 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -57,6 +57,12 @@ export default defineConfig(() => {
+       hmr: process.env.DISABLE_HMR !== 'true',
+       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
+       watch: process.env.DISABLE_HMR === 'true' ? null : {},
++      // Local `npm run dev` only: the app calls /api same-origin, so point that
++      // at a running Worker when VITE_DEV_API_BASE is set. Production builds
++      // never use this and contain no hard-coded API hostname.
++      ...(process.env.VITE_DEV_API_BASE
++        ? {proxy: {'/api': {target: process.env.VITE_DEV_API_BASE, changeOrigin: true, secure: true}}}
++        : {}),
+     },
+   };
+ });
+-- 
+2.43.0
+

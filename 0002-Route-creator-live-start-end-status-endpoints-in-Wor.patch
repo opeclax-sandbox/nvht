@@ -1,0 +1,27 @@
+From 3aa1f77f8d71700e918e52002c95bb875d758f85 Mon Sep 17 00:00:00 2001
+From: Zaka <zaka@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 18:23:29 +0000
+Subject: [PATCH 2/5] Route creator live start/end/status endpoints in Worker
+
+creatorLiveStart, creatorLiveEnd and creatorLiveStatus existed but were never dispatched, so /api/creator/me and live start/end returned 404 for every creator.
+---
+ worker.ts | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/worker.ts b/worker.ts
+index 06838f4..21703eb 100644
+--- a/worker.ts
++++ b/worker.ts
+@@ -384,6 +384,9 @@ export default {
+   if(url.pathname==="/api/auth/logout")return request.method==="POST"?logoutUser(request,env):methodNotAllowed();
+   if(url.pathname==="/api/auth/profile")return request.method==="PATCH"?updateProfile(request,env):methodNotAllowed();
+   if(url.pathname==="/api/creator/apply")return request.method==="POST"?creatorApply(request,env):methodNotAllowed();
++  if(url.pathname==="/api/creator/me")return request.method==="GET"?creatorLiveStatus(request,env):methodNotAllowed();
++  if(url.pathname==="/api/creator/live/start")return request.method==="POST"?creatorLiveStart(request,env):methodNotAllowed();
++  if(url.pathname==="/api/creator/live/end")return request.method==="POST"?creatorLiveEnd(request,env):methodNotAllowed();
+   if(url.pathname==="/api/me/membership")return request.method==="GET"?membershipStatus(request,env):methodNotAllowed();
+   if(url.pathname.startsWith("/api/telegram/")||url.pathname.startsWith("/api/public/telegram/")){
+    const telegramContext={request,env};
+-- 
+2.43.0
+

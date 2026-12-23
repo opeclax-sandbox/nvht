@@ -1,0 +1,29 @@
+From 1a98e2d62d5d89e38b37e900280f5d45c3c3595d Mon Sep 17 00:00:00 2001
+From: Zaka <zaka@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 18:23:29 +0000
+Subject: [PATCH 3/5] Use same-origin API base by default in frontend
+
+Removes the hard-coded ai-bot-preview workers.dev fallback; VITE_HGXXX_API_BASE can still override for standalone builds.
+---
+ src/App.tsx | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/src/App.tsx b/src/App.tsx
+index efc3491..24c4dfc 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -125,7 +125,10 @@ export default function App() {
+   const [customVodItems, setCustomVodItems] = useState<MediaItem[]>([]);
+   const [telegramVodItems, setTelegramVodItems] = useState<MediaItem[]>([]);
+   const [telegramLiveItems, setTelegramLiveItems] = useState<MediaItem[]>([]);
+-  const apiBase = (import.meta.env?.VITE_HGXXX_API_BASE || 'https://ai-bot-preview.opeclax-ai.workers.dev').replace(/\/$/, '');
++  // Same-origin by default: the Preview Worker proxies /api/video-catalog and
++  // /api/video-sources/:id/playback upstream, so no workers.dev hostname ships
++  // in the bundle. Override only for a standalone build against another API.
++  const apiBase = (import.meta.env?.VITE_HGXXX_API_BASE || '').replace(/\/$/, '');
+   const [jsonNotice, setJsonNotice] = useState<{
+     type: 'success' | 'error';
+     message: string;
+-- 
+2.43.0
+
